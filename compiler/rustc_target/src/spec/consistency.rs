@@ -430,6 +430,23 @@ impl Target {
                     self.cfg_abi,
                 )
             }
+            Arch::Tc32 => {
+                check!(
+                    self.llvm_abiname == LlvmAbi::Unspecified,
+                    "`llvm_abiname` is unused on TC32"
+                );
+                check!(self.rustc_abi.is_none(), "`rustc_abi` is unused on TC32");
+                check_matches!(
+                    (&self.llvm_floatabi, &self.cfg_abi),
+                    (Some(FloatAbi::Hard), CfgAbi::Unspecified | CfgAbi::Other(_))
+                        | (Some(FloatAbi::Soft), CfgAbi::Unspecified | CfgAbi::Other(_)),
+                    "Invalid combination of float ABI and `cfg(target_abi)` for TC32 target\n\
+                     float ABI: {:?}\n\
+                     cfg(target_abi): {}",
+                    self.llvm_floatabi,
+                    self.cfg_abi,
+                )
+            }
             Arch::AArch64 => {
                 check!(self.llvm_floatabi.is_none(), "`llvm_floatabi` is unused on aarch64");
                 // FIXME: Ensure that target_abi = "ilp32" correlates with actually using that ABI.
