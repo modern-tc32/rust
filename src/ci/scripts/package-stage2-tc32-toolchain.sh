@@ -197,8 +197,8 @@ EOF
 
 chmod +x "$tmp_dir/bin/rustc" "$tmp_dir/bin/cargo"
 
-driver_root=$(find "$tmp_dir/lib" -maxdepth 1 -type f -name 'librustc_driver-*' | head -n 1 || true)
-driver_host=$(find "$tmp_dir/lib/rustlib/$host_triple/lib" -maxdepth 1 -type f -name 'librustc_driver-*' | head -n 1 || true)
+driver_root=$(find "$tmp_dir/lib" -maxdepth 1 -type f -name 'librustc_driver-*' ! -name '*.rmeta' ! -name '*.rlib' | head -n 1 || true)
+driver_host=$(find "$tmp_dir/lib/rustlib/$host_triple/lib" -maxdepth 1 -type f -name 'librustc_driver-*' ! -name '*.rmeta' ! -name '*.rlib' | head -n 1 || true)
 if [ -n "$driver_root" ] && [ -n "$driver_host" ] && ! cmp -s "$driver_root" "$driver_host"; then
     echo "packaged toolchain has mismatched librustc_driver copies:" >&2
     echo "  $driver_root" >&2
